@@ -1,0 +1,75 @@
+services:
+  # API replicas (same image & code), reachable as api1:5050 and api2:5050 on the internal network
+
+  api1:
+    build: ./backend
+    container_name: api1
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/mydatabase
+      - PORT=5050
+      - SERVICE_NAME=api1
+    expose:
+      - "5050"
+    depends_on:
+      - mongodb
+    networks:
+      - mern_net
+
+  api2:
+    build: ./backend
+    container_name: api2
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/mydatabase
+      - PORT=5050
+      - SERVICE_NAME=api2
+    expose:
+      - "5050"
+    depends_on:
+      - mongodb
+    networks:
+      - mern_net
+
+  api3:
+    build: ./backend
+    container_name: api3
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/mydatabase
+      - PORT=5050
+      - SERVICE_NAME=api3
+    expose:
+      - "5050"
+    depends_on:
+      - mongodb
+    networks:
+      - mern_net
+
+      # Frontend served by Nginx; also acts as the reverse proxy/load balancer for /api
+  web:
+    build:
+      context: ./frontend
+    container_name: web
+    ports:
+      - "80:80"
+    depends_on:
+      - api1
+      - api2
+    networks:
+      - mern_net
+
+  mongodb:
+    image: mongo:6
+    container_name: mongodb
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"  # Optional: expose to host for local dev
+    networks:
+      - mern_net
+
+networks:
+  mern_net:
+    driver: bridge
+
+volumes:
+  mongo-data:
+    driver: local
